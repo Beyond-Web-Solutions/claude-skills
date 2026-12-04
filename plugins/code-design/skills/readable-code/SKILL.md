@@ -1,6 +1,6 @@
 ---
 name: readable-code
-description: The user's way of writing TypeScript and React code that reads top to bottom without effort - explicit control flow, blank lines between steps, named derived values (useMemo) instead of logic buried in JSX, one component per file with `interface Props`, reusable helpers extracted to utils/ or hooks/, strict Single Responsibility and no prop drilling. Use this whenever you write, edit or review TypeScript, React, Next.js, React Native or NestJS code, even for small changes, and whenever the user says code is unreadable, messy, too clever, too compact, or asks to clean it up. For how to split pages into sections that own their data, also use component-architecture.
+description: The user's way of writing TypeScript and React code that reads top to bottom without effort - explicit control flow, blank lines between steps, named derived values (useMemo) instead of logic buried in JSX, one component per file with `interface Props`, reusable helpers extracted to utils/ or hooks/, one useTranslations per file with nested keys, strict Single Responsibility and no prop drilling. Use this whenever you write, edit or review TypeScript, React, Next.js, React Native or NestJS code, even for small changes, and whenever the user says code is unreadable, messy, too clever, too compact, or asks to clean it up. For how to split pages into sections that own their data, also use component-architecture.
 ---
 
 # Readable code
@@ -120,7 +120,9 @@ functions, formatters or constants above or below the component:
   (`order-list-utils.ts`, `order-list-data.ts`), not inside the component file.
 - **Constants** → next to their owner in their own file (`order-list-config.ts`)
   or in `constants/` when shared.
-- **Schemas** → `schemas/`, one schema and its inferred type per file.
+- **Schemas** → `schemas/`, one schema and its inferred type per file. A
+  schema with translated messages is a hook (`use-<name>-schema.ts`), see
+  section 8.
 
 ## 5. `interface Props`
 
@@ -197,6 +199,34 @@ return (
 - Components: `<Feature><Role>` (`OrderList`, `OrderRow`, `OrderListSkeleton`).
 - Files are kebab-case and match their export (`order-list-skeleton.tsx`).
 
+## 8. Translations: one translation hook per file
+
+A file calls `useTranslations` (or `getTranslations`) **at most once**. Two
+translators in one file (`t` and `tValidation`) mean part of that file belongs
+one level lower: move that part into its own hook or component, and let it call
+`useTranslations` for its own namespace.
+
+- **Translated form validation** → make the schema a hook that translates its
+  own messages (`useSignInSchema()` in `schemas/use-sign-in-schema.ts`). Do not
+  pass `t` into a schema factory.
+- **Nested keys**: `username.label`, `username.description`, `submit.pending`.
+  Not flat keys like `usernameLabel`.
+- **Keep lookups plain.** For a message per error code, use the codes as keys
+  and look them up directly: `` t(`errors.${error.code}`) ``. No ICU `select`, no
+  mapping object and no extra hook around it; the typecheck already fails when
+  a code has no message.
+
+```tsx
+// Two translators in one file: the validation belongs one level lower
+const t = useTranslations("SignIn.form");
+const tValidation = useTranslations("SignIn.validation");
+const schema = useMemo(() => createSignInSchema(tValidation), [tValidation]);
+
+// The schema translates itself; the form keeps one translator
+const t = useTranslations("SignIn");
+const schema = useSignInSchema();
+```
+
 ## Checklist before you finish
 
 - [ ] Every file holds one component, hook, schema or concern.
@@ -206,6 +236,7 @@ return (
 - [ ] No prop is passed through a component that does not use it.
 - [ ] No nested ternaries; every `if` has braces; steps separated by blank lines.
 - [ ] Non-trivial derivations are named (`useMemo`), not inline in JSX.
+- [ ] Each file calls `useTranslations` at most once; translation keys are nested.
 - [ ] The project's format, lint and typecheck pass.
 
 When the project's own `AGENTS.md` / `CLAUDE.md` says something different,
