@@ -1,6 +1,6 @@
 ---
 name: readable-code
-description: The user's way of writing TypeScript and React code that reads top to bottom without effort - explicit control flow, blank lines between steps, named derived values (useMemo) instead of logic buried in JSX, one component per file with `interface Props`, reusable helpers extracted to utils/ or hooks/, one useTranslations per file with nested keys, strict Single Responsibility and no prop drilling. Use this whenever you write, edit or review TypeScript, React, Next.js, React Native or NestJS code, even for small changes, and whenever the user says code is unreadable, messy, too clever, too compact, or asks to clean it up. For how to split pages into sections that own their data, also use component-architecture.
+description: The user's way of writing TypeScript and React code that reads top to bottom without effort - explicit control flow, blank lines between steps, named derived values (useMemo) instead of logic buried in JSX, one component per file with `interface Props`, reusable helpers extracted to utils/ or hooks/, one useTranslations per file with nested kebab-case keys, strict Single Responsibility and no prop drilling. Use this whenever you write, edit or review TypeScript, React, Next.js, React Native or NestJS code, even for small changes, and whenever the user says code is unreadable, messy, too clever, too compact, or asks to clean it up. For how to split pages into sections that own their data, also use component-architecture.
 ---
 
 # Readable code
@@ -209,8 +209,10 @@ one level lower: move that part into its own hook or component, and let it call
 - **Translated form validation** → make the schema a hook that translates its
   own messages (`useSignInSchema()` in `schemas/use-sign-in-schema.ts`). Do not
   pass `t` into a schema factory.
-- **Nested keys**: `username.label`, `username.description`, `submit.pending`.
-  Not flat keys like `usernameLabel`.
+- **Nested keys in kebab-case**: `username.label`, `username.description`,
+  `username.surrounding-whitespace`. Not flat keys like `usernameLabel` and no
+  camelCase like `surroundingWhitespace`. Codes from a library stay as they
+  are (`errors.USERNAME_TAKEN`), so `` t(`errors.${code}`) `` keeps working.
 - **Keep lookups plain.** For a message per error code, use the codes as keys
   and look them up directly: `` t(`errors.${error.code}`) ``. No ICU `select`, no
   mapping object and no extra hook around it; the typecheck already fails when
@@ -236,7 +238,7 @@ const schema = useSignInSchema();
 - [ ] No prop is passed through a component that does not use it.
 - [ ] No nested ternaries; every `if` has braces; steps separated by blank lines.
 - [ ] Non-trivial derivations are named (`useMemo`), not inline in JSX.
-- [ ] Each file calls `useTranslations` at most once; translation keys are nested.
+- [ ] Each file calls `useTranslations` at most once; translation keys are nested and kebab-case.
 - [ ] The project's format, lint and typecheck pass.
 
 When the project's own `AGENTS.md` / `CLAUDE.md` says something different,
