@@ -209,10 +209,11 @@ one level lower: move that part into its own hook or component, and let it call
 - **Translated form validation** → make the schema a hook that translates its
   own messages (`useSignInSchema()` in `schemas/use-sign-in-schema.ts`). Do not
   pass `t` into a schema factory.
-- **Nested keys in kebab-case**: `username.label`, `username.description`,
-  `username.surrounding-whitespace`. Not flat keys like `usernameLabel` and no
-  camelCase like `surroundingWhitespace`. Codes from a library stay as they
-  are (`errors.USERNAME_TAKEN`), so `` t(`errors.${code}`) `` keeps working.
+- **Nested keys in kebab-case, namespaces included**: `sign-in.title`,
+  `sign-in.username.label`, `sign-in.username.surrounding-whitespace`. Not flat
+  keys like `usernameLabel`, no camelCase like `surroundingWhitespace` and no
+  PascalCase namespaces like `SignIn`. Codes from a library stay as they are
+  (`errors.USERNAME_TAKEN`), so `` t(`errors.${code}`) `` keeps working.
 - **Keep lookups plain.** For a message per error code, use the codes as keys
   and look them up directly: `` t(`errors.${error.code}`) ``. No ICU `select`, no
   mapping object and no extra hook around it; the typecheck already fails when
@@ -220,12 +221,12 @@ one level lower: move that part into its own hook or component, and let it call
 
 ```tsx
 // Two translators in one file: the validation belongs one level lower
-const t = useTranslations("SignIn.form");
-const tValidation = useTranslations("SignIn.validation");
+const t = useTranslations("sign-in.form");
+const tValidation = useTranslations("sign-in.validation");
 const schema = useMemo(() => createSignInSchema(tValidation), [tValidation]);
 
 // The schema translates itself; the form keeps one translator
-const t = useTranslations("SignIn");
+const t = useTranslations("sign-in");
 const schema = useSignInSchema();
 ```
 
